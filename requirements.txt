@@ -1,0 +1,18 @@
+# Core deep learning & quantum ML
+torch
+torchvision
+pennylane
+
+# Scientific computing & data handling
+numpy
+scipy
+pandas
+matplotlib
+
+# Image processing
+opencv-python
+Pillow
+
+# Optional: required only for IBM Quantum hardware validation (code/hardware_validation.py)
+# qiskit-ibm-runtime
+# pennylane-qiskit

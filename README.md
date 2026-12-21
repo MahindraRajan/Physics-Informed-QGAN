@@ -101,9 +101,15 @@ All Python scripts are located inside the [**`code/`**](https://github.com/Mahin
 
 ## Installation
 
+Install all core dependencies via `requirements.txt`:
+
+```bash
+pip install -r requirements.txt
+```
+
 ### Requirements
 - Python ≥ 3.9  
 - [PyTorch](https://pytorch.org/) & `torchvision`  
 - [PennyLane](https://pennylane.ai/) (for quantum simulation)  
-- [Qiskit IBM Runtime](https://github.com/Qiskit/qiskit-ibm-runtime) (optional, for `hardware_validation.py`)  
+- [Qiskit IBM Runtime](https://github.com/Qiskit/qiskit-ibm-runtime) & `pennylane-qiskit` (optional, for `hardware_validation.py` — uncomment in `requirements.txt`)  
 - NumPy, SciPy, Matplotlib, Pandas, OpenCV (`opencv-python`), Pillow
