@@ -5,7 +5,7 @@ import torchvision.datasets as dset
 import matplotlib.pyplot as plt
 import torchvision.transforms as transforms
 from torch.utils.data import DataLoader
-from models.models import IWAE
+from models import IWAE
 
 # Training the IWAE
 def train_iwae(iwae, dataloader, beta, optimizer, num_epochs, num_samples, device):

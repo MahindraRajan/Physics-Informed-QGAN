@@ -50,11 +50,10 @@ All Python scripts are located inside the [**`code/`**](https://github.com/Mahin
   - Fits the **Fano lineshape**:  
     $$A(\nu) = A_0 \cdot \frac{(q + \delta)^2}{1 + \delta^2}, \quad \delta = \frac{2(\nu - \nu_0)}{\Gamma}$$  
   - Extracted parameters per structure: `A0` (amplitude), `w0_THz` (resonance frequency, THz), `Gamma_THz` (linewidth, THz), `q` (asymmetry factor)  
-  - Current CSV output column order:  
+  - CSV output column order:  
     ```
-    structure_name, A0, w0_THz, q, Gamma_THz
+    structure_name, A0, w0_THz, Gamma_THz, q
     ```
-    *(Note: the training and validation scripts expect `[A0, w0_THz, Gamma_THz, q]`—ensure columns match before running.)*
 
 - [**`models.py`**](https://github.com/MahindraRajan/Physics-Informed-QGAN/blob/main/code/models.py)  
   Contains shared model definitions:  
