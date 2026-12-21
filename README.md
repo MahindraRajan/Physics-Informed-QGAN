@@ -108,7 +108,7 @@ pip install -r requirements.txt
 ```
 
 ### Requirements
-- Python ≥ 3.9  
+- Python ≥ 3.11 (required for PennyLane 0.45.1)  
 - [PyTorch](https://pytorch.org/) & `torchvision`  
 - [PennyLane](https://pennylane.ai/) (for quantum simulation)  
 - [Qiskit IBM Runtime](https://github.com/Qiskit/qiskit-ibm-runtime) & `pennylane-qiskit` (optional, for `hardware_validation.py` — uncomment in `requirements.txt`)  
