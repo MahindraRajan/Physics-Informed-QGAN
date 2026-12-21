@@ -54,20 +54,20 @@ iwae.eval()
 def validation_loss(pred_params, A_target, w0_target, Q_min, lambda_A=26, lambda_w0=14, lambda_Q=26):
     A0 = pred_params[:, 0:1]
     omega_0 = pred_params[:, 1:2] * 56.25 + 18.75
-    Gamma = pred_params[:, 2:3] * 6.387283913 + (-0.00034279125)
-    q = pred_params[:, 3:4] * (173.4895044 + 41.84328885) + (-41.84328885)
+    Gamma = pred_params[:, 2:3] * 6.387283913 + (-0.034279125)
+    q = pred_params[:, 3:4] * 215.33279325 + (-41.84328885)
 
     delta = torch.zeros_like(omega_0)
     A = A0 * ((q + delta)**2 / (1 + delta**2))
 
-    # Limit A to a maximum of 1.0
-    A = torch.min(A, torch.ones_like(A))
+    # Clamp A strictly to [0.0, 1.0]
+    A = torch.clamp(A, min=0.0, max=1.0)
 
-    Q_val = omega_0 / (Gamma + 1e-6)
+    Q_val = torch.abs(omega_0) / (torch.abs(Gamma) + 1e-8)
     Q_penalty = torch.relu(Q_min - Q_val) ** 2
 
     loss_A = torch.clamp(A_target - A, min=0.0)**2
-    loss_w0 = ((omega_0 - w0_target) / 50)**2
+    loss_w0 = torch.clamp(torch.abs(omega_0 - w0_target) / 50.0, max=1.0)**2
     loss_1 = lambda_A * loss_A + lambda_w0 * loss_w0
     loss_2 = lambda_Q * Q_penalty
     loss = loss_1 + loss_2
@@ -113,7 +113,7 @@ plt.imsave("qpinn-generated_metasurface-highQF.png", img)
 with torch.no_grad():
     A0      = physics_params[0, 0].item()
     omega_0 = physics_params[0, 1].item() * 56.25 + 18.75
-    Gamma   = physics_params[0, 2].item() * 6.387283913 + (-0.00034279125)
+    Gamma   = physics_params[0, 2].item() * 6.387283913 + (-0.034279125)
     q       = physics_params[0, 3].item() * 215.33279325 + (-41.84328885)
     delta   = 0.0
     A_val   = min(1.0, A0 * ((q + delta) ** 2 / (1 + delta ** 2)))
@@ -210,5 +210,5 @@ plt.imshow(img_filter, cmap = "gray")
 
 # Save the black and white version
 bw_path = output_path.replace(".png", "_bw.png")
-plt.imsave(bw_path, rgb)
+plt.imsave(bw_path, img_filter, cmap="gray")
 print(f"Black and white image saved to: {bw_path}")

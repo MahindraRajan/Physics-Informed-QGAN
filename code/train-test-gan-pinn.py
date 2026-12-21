@@ -51,7 +51,8 @@ physics_dim = 4
 nz = physics_dim + latent_dim
 batch_size  = 16
 num_epochs  = 500
-lr          = 1e-5
+lrG         = 1e-5
+lrD         = 1e-4
 beta1       = 0.5
 ngpu = torch.cuda.device_count()
 
@@ -169,7 +170,7 @@ class Discriminator(nn.Module):
         x = self.flatten(x)
         x = F.leaky_relu(self.fc(x), 0.2)
         gan_logits = self.gan_output(x)      
-        physics_pred = self.physics_output(x) 
+        physics_pred = torch.sigmoid(self.physics_output(x)) 
         return gan_logits, physics_pred
 
 def weights_init(m):
@@ -240,8 +241,8 @@ def physics_constraint_loss(pred_params, condition_labels,
     loss = (lambda_A * loss_A + lambda_w0 * loss_w0 + lambda_Q * Q_penalty).mean()
     return loss
 
-optimizerG = optim.Adam(netG.parameters(), lr=lr, betas=(beta1, 0.999))
-optimizerD = optim.Adam(netD.parameters(), lr=lr, betas=(beta1, 0.999))
+optimizerG = optim.Adam(netG.parameters(), lr=lrG, betas=(beta1, 0.999))
+optimizerD = optim.Adam(netD.parameters(), lr=lrD, betas=(beta1, 0.999))
 
 def set_requires_grad(net, requires_grad=False):
     for p in net.parameters():
@@ -279,12 +280,11 @@ for epoch in range(num_epochs):
         netD.zero_grad()
         
         # Real images pass
-        gan_out_real_logits, pred_phys_D_real_raw = netD(real_imgs, physics_batch)
+        gan_out_real_logits, pred_phys_D_real = netD(real_imgs, physics_batch)
         loss_real = criterion_gan(gan_out_real_logits, label_real)
 
         # ### FIX 2b: Train Discriminator to accurately predict real physics using MSE
         # The discriminator must learn the correct physics from REAL data, not the Fano equation.
-        pred_phys_D_real = torch.sigmoid(pred_phys_D_real_raw)
         loss_physics_D = mse_loss(pred_phys_D_real, physics_batch)
 
         # Fake images pass
@@ -310,11 +310,10 @@ for epoch in range(num_epochs):
         gen_input2 = torch.cat((physics_batch, latent_noise2), dim=1)
         fake_imgs_for_G = netG(gen_input2)
         
-        gan_out_fake_logits_forG, pred_phys_G_raw = netD(fake_imgs_for_G, physics_batch)
+        gan_out_fake_logits_forG, pred_phys_G = netD(fake_imgs_for_G, physics_batch)
         loss_G_gan = criterion_gan(gan_out_fake_logits_forG, label_real)
 
         # ### FIX 3: Pass the specific targets (physics_batch) to the physics loss
-        pred_phys_G = torch.sigmoid(pred_phys_G_raw)
         loss_physics_G = physics_constraint_loss(pred_phys_G, physics_batch)
 
         loss_G = loss_G_gan + (lambda_physics * loss_physics_G)

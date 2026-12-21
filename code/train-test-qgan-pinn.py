@@ -139,7 +139,7 @@ def train_qgan(generator, discriminator, iwae, num_samples, dataloader,
             real_label_val = random.uniform(0.9, 1.0)
             N = b_size * num_samples
             real_labels = torch.full((N,), real_label_val, device=device, dtype=torch.float)
-            fake_labels = torch.full((N,), 0.0, device=device, dtype=torch.float)
+            fake_labels = torch.empty((N,), device=device, dtype=torch.float).uniform_(0.0, 0.1)
 
             # Obtain latent_real from pretrained IWAE
             with torch.no_grad():
@@ -233,7 +233,7 @@ if __name__ == '__main__':
     image_size = 64
     batch_size = 16
     num_samples = 5
-    num_epochs = 500
+    num_epochs = 250
     workers = 1 
     lrG = 1e-5
     lrD = 1e-4
@@ -262,7 +262,7 @@ if __name__ == '__main__':
         transforms.ToTensor()
     ])
     
-    # NOTE: To do a fair benchmark, pass max_samples=64 or 3000 here
+    # NOTE: To do a fair benchmark, pass max_samples=100 or 3000 here
     dataset = MetasurfaceDataset(csv_file=spectra_path, img_dir=img_path, transform=transform, max_samples=None)
     dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True, num_workers=workers, drop_last=True)
 

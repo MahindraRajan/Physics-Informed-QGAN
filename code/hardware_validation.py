@@ -21,7 +21,7 @@ latent_dim = 5
 shots = 4096
 A_target = 0.9
 w0_target = 50.0
-Q_min = 2e5
+Q_min = 1e5
 gen_path = ".../final_generator_qgan_iwae.pth"
 vae_path = ".../pretrained_iwae.pth"
 output_image_path = "qpinn_generated_metasurface_highQ.png"
@@ -123,15 +123,15 @@ iwae.eval()
 def validation_loss(pred_params, A_target, w0_target, Q_min, lambda_A=26, lambda_w0=14, lambda_Q=26):
     A0 = pred_params[:, 0:1]
     omega_0 = pred_params[:, 1:2] * 56.25 + 18.75
-    Gamma = pred_params[:, 2:3] * 6.387283913 + (-0.00034279125)
+    Gamma = pred_params[:, 2:3] * 6.387283913 + (-0.034279125)
     q_val = pred_params[:, 3:4] * 215.33279325 + (-41.84328885)
     delta = torch.zeros_like(omega_0)
     A = A0 * ((q_val + delta)**2 / (1 + delta**2))
-    A = torch.min(A, torch.ones_like(A))
-    Q_val = omega_0 / (Gamma + 1e-6)
+    A = torch.clamp(A, min=0.0, max=1.0)
+    Q_val = torch.abs(omega_0) / (torch.abs(Gamma) + 1e-8)
     Q_penalty = torch.relu(Q_min - Q_val)**2
     loss_A = torch.clamp(A_target - A, min=0.0)**2
-    loss_w0 = ((omega_0 - w0_target) / 50)**2
+    loss_w0 = torch.clamp(torch.abs(omega_0 - w0_target) / 50.0, max=1.0)**2
     loss1 = lambda_A * loss_A + lambda_w0 * loss_w0
     loss2 = lambda_Q * Q_penalty
     loss  = loss1 + loss2

@@ -1,5 +1,5 @@
 # Fit Fano lineshape (A0, q, w0_THz, Gamma_THz) to ALL absorption spectra in the CSV.
-# Output CSV columns (and order): structure_name, A0, w0_THz, q, Gamma_THz
+# Output CSV columns (and order): structure_name, A0, w0_THz, Gamma_THz, q
 # ω is FREQUENCY in THz (ω = c / λ), not angular frequency.
 
 import numpy as np
@@ -128,7 +128,7 @@ def main():
         })
 
     # Arrange exactly as requested
-    out_df = pd.DataFrame(results, columns=["structure_name", "A0", "w0_THz", "q", "Gamma_THz"])
+    out_df = pd.DataFrame(results, columns=["structure_name", "A0", "w0_THz", "Gamma_THz", "q"])
     
     # Ensure A0 is clamped between 0 and 1
     out_df['A0'] = out_df['A0'].clip(lower=0.0, upper=1.0)
